@@ -149,10 +149,12 @@ export type ConnectionStatus = {
 export type DataSource = {
   listHistory(params: { query?: string; cursor?: string }): Promise<Page<HistoryItem>>;
   getEpisode(id: string): Promise<Episode>;
+  deleteEpisode(id: string): Promise<void>;
   getRecording(id: string): Promise<Recording>;
   listPeople(params: { query?: string; unnamedOnly?: boolean; cursor?: string }): Promise<Page<Person>>;
   getPerson(id: string): Promise<PersonDetail>;
   listFacts(personId: string, params: { category?: FactCategory; cursor?: string }): Promise<Page<Fact>>;
+  updateFact(personId: string, factId: string, changes: { text: string; category: FactCategory | null }): Promise<Fact>;
   renamePerson(id: string, name: { firstName: string; lastName: string }): Promise<Person>;
   getBrief(personId: string): Promise<Brief>;
   getDisplaySettings(): Promise<DisplaySettings>;

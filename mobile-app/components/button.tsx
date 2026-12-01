@@ -8,7 +8,7 @@ import { useTheme } from "@/hooks/use-theme";
 type Props = {
   title: string;
   onPress: () => void;
-  variant?: "primary" | "secondary" | "ghost";
+  variant?: "primary" | "secondary" | "ghost" | "danger";
   disabled?: boolean;
   loading?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -18,8 +18,8 @@ export function Button({ title, onPress, variant = "primary", disabled, loading,
   const colors = useTheme();
   const inactive = disabled || loading;
   const background =
-    variant === "primary" ? colors.tint : variant === "secondary" ? colors.surface : "transparent";
-  const textColor = variant === "primary" ? colors.onTint : colors.tint;
+    variant === "danger" ? colors.danger : variant === "primary" ? colors.tint : variant === "secondary" ? colors.surface : "transparent";
+  const textColor = variant === "primary" || variant === "danger" ? colors.onTint : colors.tint;
 
   return (
     <Pressable

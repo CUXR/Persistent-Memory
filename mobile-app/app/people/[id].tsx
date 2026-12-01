@@ -6,6 +6,7 @@ import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextIn
 import { AppText } from "@/components/app-text";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
+import { FactEditor } from "@/components/fact-editor";
 import { ChipRow } from "@/components/chip";
 import { ListRow } from "@/components/list-row";
 import { SectionHeader } from "@/components/section-header";
@@ -45,12 +46,12 @@ const CATEGORY_ICONS: Record<FactCategory, React.ComponentProps<typeof Ionicons>
 export default function PersonScreen() {
   const colors = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { source } = useDataSource();
+  const { source, revision } = useDataSource();
   const [category, setCategory] = useState<CategoryFilter>("all");
-  const { state, retry, setData } = useQuery(() => source.getPerson(id), [source, id]);
+  const { state, retry, setData } = useQuery(() => source.getPerson(id), [source, id, revision]);
   const facts = usePagedList(
     (cursor) => source.listFacts(id, { category: category === "all" ? undefined : category, cursor }),
-    [source, id, category],
+    [source, id, category, revision],
   );
 
   if (state.status === "loading") {
@@ -96,7 +97,7 @@ export default function PersonScreen() {
         keyboardShouldPersistTaps="handled"
         data={facts.status === "success" ? facts.items : []}
         keyExtractor={(fact) => fact.id}
-        renderItem={({ item }) => <FactRow fact={item} />}
+        renderItem={({ item }) => <FactRow fact={item} personId={id} />}
         onEndReached={facts.loadMore}
         onEndReachedThreshold={0.5}
         ListHeaderComponent={
@@ -331,7 +332,7 @@ function NameEditor({ person, onRenamed }: { person: PersonDetail; onRenamed: (u
   );
 }
 
-function FactRow({ fact }: { fact: Fact }) {
+function FactRow({ fact, personId }: { fact: Fact; personId: string }) {
   const colors = useTheme();
   const sourceId = fact.sourceEpisodeId;
   const details = [
@@ -349,7 +350,7 @@ function FactRow({ fact }: { fact: Fact }) {
         style={styles.factIcon}
       />
       <View style={styles.factBody}>
-        <AppText>{fact.text}</AppText>
+        <FactEditor fact={fact} personId={personId} />
         <AppText variant="caption" tone="subtle">
           {details.join(" · ")}
         </AppText>

@@ -429,6 +429,26 @@ export function createFixtureDataSource(getScenario: () => FixtureScenario): Dat
       return episode;
     },
 
+    async deleteEpisode(id) {
+      await simulate("write");
+      const index = store.episodes.findIndex((e) => e.id === id);
+      if (index < 0 || isEmpty()) throw notFound("conversation");
+      store.episodes.splice(index, 1);
+      store.facts.forEach((fact) => {
+        if (fact.sourceEpisodeId === id) fact.sourceEpisodeId = undefined;
+      });
+    },
+
+    async updateFact(personId, factId, changes) {
+      await simulate("write");
+      const fact = store.facts.find((f) => f.id === factId && f.personId === personId);
+      if (!fact || isEmpty()) throw notFound("fact");
+      if (!changes.text.trim()) throw new Error("Fact text is required.");
+      fact.text = changes.text.trim();
+      fact.category = changes.category;
+      return toFact(fact);
+    },
+
     async getRecording(id) {
       await simulate("read");
       const r = store.recordings.find((x) => x.id === id);

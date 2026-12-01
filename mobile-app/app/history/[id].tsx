@@ -1,16 +1,17 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Stack, useLocalSearchParams } from "expo-router";
-import React, { ReactNode } from "react";
+import { router, Stack, useLocalSearchParams } from "expo-router";
+import React, { ReactNode, useState } from "react";
 import { FlatList, Pressable, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/app-text";
+import { Button } from "@/components/button";
 import { Avatar } from "@/components/avatar";
 import { MemoryBadge } from "@/components/memory-badge";
-import { EmptyState, ErrorState, SkeletonRows } from "@/components/state-views";
+import { EmptyState, ErrorState, InlineError, SkeletonRows } from "@/components/state-views";
 import { Radius, Spacing } from "@/constants/theme";
 import { useDataSource } from "@/data/DataSourceContext";
 import type { Episode, Fact, PersonRef, Recording, TranscriptTurn } from "@/data/types";
-import { useQuery } from "@/hooks/use-query";
+import { toError, useQuery } from "@/hooks/use-query";
 import { useTheme } from "@/hooks/use-theme";
 import {
   FACT_CATEGORY_LABELS,
@@ -49,8 +50,8 @@ function Failed({ message, onRetry }: { message: string; onRetry: () => void }) 
 
 function EpisodeView({ id }: { id: string }) {
   const colors = useTheme();
-  const { source } = useDataSource();
-  const { state, retry } = useQuery(() => source.getEpisode(id), [source, id]);
+  const { source, revision } = useDataSource();
+  const { state, retry } = useQuery(() => source.getEpisode(id), [source, id, revision]);
 
   if (state.status === "loading") return <Loading />;
   if (state.status === "error") return <Failed message={state.error.message} onRetry={retry} />;
@@ -81,6 +82,7 @@ function EpisodeHeader({ episode }: { episode: Episode }) {
         <MemoryBadge state="saved" />
       </View>
       <PersonChip person={episode.person} />
+      <DeleteConversation id={episode.id} />
 
       {episode.summary ? (
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
@@ -96,6 +98,42 @@ function EpisodeHeader({ episode }: { episode: Episode }) {
       <AppText variant="label" tone="muted" style={styles.transcriptLabel}>
         Transcript
       </AppText>
+    </View>
+  );
+}
+
+function DeleteConversation({ id }: { id: string }) {
+  const colors = useTheme();
+  const { source, invalidate } = useDataSource();
+  const [confirming, setConfirming] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string>();
+
+  async function remove() {
+    if (saving) return;
+    setSaving(true);
+    setError(undefined);
+    try {
+      await source.deleteEpisode(id);
+      router.replace("/");
+      invalidate();
+    } catch (e) {
+      setError(toError(e).message);
+      setSaving(false);
+    }
+  }
+
+  return (
+    <View style={[styles.card, { backgroundColor: colors.surface }]}>
+      {confirming ? (
+        <>
+          <AppText variant="bodyStrong">Delete this conversation?</AppText>
+          <AppText tone="muted">This permanently removes its transcript and summary. Learned facts stay saved, without a conversation link.</AppText>
+          {error ? <InlineError message={error} /> : null}
+          <Button title="Cancel" variant="secondary" disabled={saving} onPress={() => { setConfirming(false); setError(undefined); }} />
+          <Button title="Delete permanently" variant="danger" loading={saving} onPress={remove} />
+        </>
+      ) : <Button title="Delete conversation" variant="danger" onPress={() => setConfirming(true)} />}
     </View>
   );
 }
