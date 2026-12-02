@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
 
 import { Avatar } from "@/components/avatar";
+import { AppText } from "@/components/app-text";
 import { ListRow } from "@/components/list-row";
 import { MemoryBadge } from "@/components/memory-badge";
 import { SearchBar } from "@/components/search-bar";
@@ -11,7 +12,7 @@ import type { HistoryItem, RecordingSummary } from "@/data/types";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { usePagedList } from "@/hooks/use-paged-list";
 import { useTheme } from "@/hooks/use-theme";
-import { formatDateTime, personLabel } from "@/lib/format";
+import { formatDayLabel, formatTime, personLabel } from "@/lib/format";
 import { openHistoryItem } from "@/lib/routes";
 
 function recordingSubtitle(r: RecordingSummary) {
@@ -31,30 +32,44 @@ export default function HistoryScreen() {
     [source, debouncedQuery, revision],
   );
 
-  const renderItem = ({ item }: { item: HistoryItem }) => {
-    if (item.kind === "episode") {
-      return (
-        <ListRow
-          title={personLabel(item.person)}
-          meta={formatDateTime(item.startTime)}
-          subtitle={item.summary}
-          leading={<Avatar id={item.person.id} name={item.person.displayName} />}
-          onPress={() => openHistoryItem(item)}
-        />
-      );
-    }
-    const accent = item.status === "failed" ? colors.danger : colors.warning;
+  const renderItem = ({ item, index }: { item: HistoryItem; index: number }) => {
+    const previous = list.items[index - 1];
+    const startsDay = !previous || new Date(previous.startTime).toDateString() !== new Date(item.startTime).toDateString();
     return (
-      <ListRow
-        title={personLabel(item.person)}
-        meta={formatDateTime(item.startTime)}
-        subtitle={recordingSubtitle(item)}
-        tentative
-        badge={<MemoryBadge state={item.status} />}
-        leading={<Avatar id={item.person.id} name={item.person.displayName} />}
-        onPress={() => openHistoryItem(item)}
-        style={[styles.provisionalRow, { borderLeftColor: accent, backgroundColor: colors.surface }]}
-      />
+      <View>
+        {startsDay ? (
+          <AppText variant="caption" tone="muted" accessibilityRole="header" style={styles.dayHeading}>
+            {formatDayLabel(item.startTime)}
+          </AppText>
+        ) : null}
+        {item.kind === "episode" ? (
+          <ListRow
+            title={personLabel(item.person)}
+            meta={formatTime(item.startTime)}
+            subtitle={item.summary}
+            subtitleLines={2}
+            leading={<Avatar id={item.person.id} name={item.person.displayName} size={36} />}
+            showChevron={false}
+            onPress={() => openHistoryItem(item)}
+          />
+        ) : (
+          <ListRow
+            title={personLabel(item.person)}
+            meta={formatTime(item.startTime)}
+            subtitle={recordingSubtitle(item)}
+            subtitleLines={2}
+            tentative
+            badge={<MemoryBadge state={item.status} />}
+            leading={<Avatar id={item.person.id} name={item.person.displayName} size={36} />}
+            showChevron={false}
+            onPress={() => openHistoryItem(item)}
+            style={[
+              styles.provisionalRow,
+              { borderLeftColor: item.status === "failed" ? colors.danger : colors.warning, backgroundColor: colors.surface },
+            ]}
+          />
+        )}
+      </View>
     );
   };
 
@@ -108,4 +123,5 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   emptyContainer: { flexGrow: 1 },
   provisionalRow: { borderLeftWidth: 3 },
+  dayHeading: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 8, fontWeight: "600" },
 });

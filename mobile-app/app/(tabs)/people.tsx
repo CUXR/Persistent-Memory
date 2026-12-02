@@ -44,7 +44,8 @@ export default function PeopleScreen() {
         subtitle={`${seen} · ${conversations}`}
         subtitleLines={1}
         badge={item.isUnnamed ? <UnnamedBadge /> : undefined}
-        leading={<Avatar id={item.id} name={item.displayName} />}
+        leading={<Avatar id={item.id} name={item.displayName} size={36} />}
+        showChevron={false}
         onPress={() => openPerson(item.id)}
       />
     );
@@ -95,7 +96,7 @@ export default function PeopleScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <SearchBar value={query} onChangeText={setQuery} placeholder="Search people" />
       <View style={[styles.filters, { borderBottomColor: colors.border }]}>
-        <ChipRow options={FILTERS} value={filter} onChange={setFilter} />
+        <ChipRow options={FILTERS} value={filter} onChange={setFilter} appearance="quiet" />
       </View>
       {body}
     </View>

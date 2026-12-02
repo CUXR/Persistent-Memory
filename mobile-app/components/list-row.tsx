@@ -14,12 +14,13 @@ type Props = {
   badge?: ReactNode;
   onPress?: () => void;
   subtitleLines?: number;
+  showChevron?: boolean;
   // Muted, italic subtitle for content that isn't final yet.
   tentative?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-export function ListRow({ title, subtitle, meta, leading, badge, onPress, subtitleLines = 2, tentative, style }: Props) {
+export function ListRow({ title, subtitle, meta, leading, badge, onPress, subtitleLines = 2, showChevron = true, tentative, style }: Props) {
   const colors = useTheme();
   return (
     <Pressable
@@ -39,7 +40,7 @@ export function ListRow({ title, subtitle, meta, leading, badge, onPress, subtit
             {title}
           </AppText>
           {meta ? (
-            <AppText variant="caption" tone="subtle">
+            <AppText variant="caption" tone="subtle" numberOfLines={1} style={styles.meta}>
               {meta}
             </AppText>
           ) : null}
@@ -56,7 +57,7 @@ export function ListRow({ title, subtitle, meta, leading, badge, onPress, subtit
         ) : null}
         {badge ? <View style={styles.badge}>{badge}</View> : null}
       </View>
-      {onPress ? <Ionicons name="chevron-forward" size={18} color={colors.textSubtle} /> : null}
+      {onPress && showChevron ? <Ionicons name="chevron-forward" size={18} color={colors.textSubtle} /> : null}
     </Pressable>
   );
 }
@@ -73,6 +74,7 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: 2 },
   titleLine: { flexDirection: "row", alignItems: "baseline", gap: Spacing.sm },
   title: { flex: 1 },
+  meta: { fontSize: 12, flexShrink: 0, fontVariant: ["tabular-nums"] },
   tentative: { fontStyle: "italic" },
   badge: { flexDirection: "row", marginTop: Spacing.xs },
 });
