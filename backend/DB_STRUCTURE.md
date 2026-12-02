@@ -2,7 +2,8 @@
 
 SQLAlchemy models in `app/models/` are the application schema. Alembic revisions
 `0001_baseline`, `0002_audio_memory`, and `0003_voice_discovery` establish the schema
-and add audio support and voice-discovery provenance. See the root README for
+and add audio support and voice-discovery provenance; `0004_fact_retrieval` widens
+the fact categories and adds an optional fact embedding. See the root README for
 the unversioned-database upgrade procedure.
 
 ## People and voice profiles
@@ -58,8 +59,12 @@ any future deletion workflow must handle the associated job and file explicitly.
   summary, and importance score.
 - `episode_participants`: episode/person association.
 - `person_summaries`: interlocutor summary with source episode and time range.
-- `person_facts`: fact text, category (`visual_descriptor`, `affiliation`, or
-  `hobby`), confidence, and source episode; optional source and validity dates.
+- `person_facts`: fact text, category, confidence, and source episode
+  (`source_episode_id`); optional source label and validity dates. The category
+  is `visual_descriptor`, `affiliation`, or `hobby` for extracted facts; it may
+  also be `general`, `biographical`, `relationship`, or `other`, and NULL means
+  uncategorized. `embedding` is an optional text embedding of the fact
+  (`vector(1024)` on PostgreSQL, a JSON array on SQLite); nothing fills it yet.
 - `person_edges`: directed relation between two known people, confidence, and
   source episode, unique by source/relation/destination.
 - `user_facts`: stored wearer facts supplied as context during extraction.
@@ -70,5 +75,7 @@ Relationships resolve existing people by name and require the same owner.
 Older recordings do not move `last_seen_at` backwards.
 
 `person_aliases` and `person_prefs` remain legacy tables; name resolution and the
-audio ingestion path do not use them. This migration preserves existing data
-rather than dropping unrelated tables.
+audio ingestion path do not use them. `MemoryStore` can still write them
+(`upsert_person(aliases=...)`, `write_pref`), and the memory browser shows them
+when present. The migrations preserve existing data rather than dropping
+unrelated tables.

@@ -11,14 +11,16 @@ logic.
 from __future__ import annotations
 
 import logging
-
-from openai import AsyncOpenAI
+from typing import TYPE_CHECKING, Any
 
 from ..core.config import get_settings
 from ..schema.ingestion import (
     EpisodeSummaryLLMResponse,
     FactExtractionLLMResponse,
 )
+
+if TYPE_CHECKING:
+    from openai import AsyncOpenAI
 
 logger = logging.getLogger("app.services.llm_client")
 
@@ -90,8 +92,15 @@ class LLMClient:
         settings = get_settings()
         if not (api_key or settings.openai_api_key):
             raise ValueError("OPENAI_API_KEY is required for memory extraction")
+        try:
+            from openai import AsyncOpenAI
+        except ModuleNotFoundError as exc:
+            raise RuntimeError(
+                "openai package is required to construct LLMClient. "
+                "Install backend requirements before using the real ingestion client."
+            ) from exc
         self._model = model or settings.openai_model
-        self._client = AsyncOpenAI(
+        self._client: Any = AsyncOpenAI(
             api_key=api_key or settings.openai_api_key,
             max_retries=max_retries if max_retries is not None else settings.openai_max_retries,
         )

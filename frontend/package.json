@@ -1,9 +1,13 @@
 {
   "type": "module",
   "scripts": {
-    "test": "node --test interlocutorTracker.test.mjs"
+    "dev": "node scripts/dev.mjs",
+    "eval": "tsx eval/index.ts",
+    "test": "node --test interlocutorTracker.test.mjs tests/*.test.mjs"
   },
   "devDependencies": {
-    "@types/node": "^25.3.3"
+    "@types/node": "^25.3.3",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2"
   }
 }

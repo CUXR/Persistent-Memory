@@ -27,8 +27,9 @@ def test_empty_database_upgrade_and_downgrade(tmp_path):
     assert "audio_jobs" in inspect(engine).get_table_names()
     assert "voice_discovery" in {column["name"] for column in inspect(engine).get_columns("audio_jobs")}
     assert "voice_embedding" in {column["name"] for column in inspect(engine).get_columns("users")}
+    assert "embedding" in {column["name"] for column in inspect(engine).get_columns("person_facts")}
     with engine.connect() as connection:
-        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0003_voice_discovery"
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0004_fact_retrieval"
     engine.dispose()
     seed = subprocess.run(
         [sys.executable, "backend/scripts/seed_memory_store.py"], cwd=ROOT,
@@ -73,6 +74,8 @@ def test_postgres_migration_compiles_vector_schema():
     assert "CREATE EXTENSION IF NOT EXISTS vector" in sql
     assert "CREATE TABLE audio_jobs" in sql
     assert "ALTER TABLE users ADD COLUMN voice_embedding VECTOR(512)" in sql
+    assert "ALTER TABLE person_facts ADD COLUMN embedding VECTOR(1024)" in sql
+    assert "'general', 'biographical', 'relationship', 'other'" in sql
 
 
 def test_audio_cli_help_does_not_require_database_configuration():
