@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import React from "react";
 
 import { FixtureDataSourceProvider } from "@/data/DataSourceContext";
+import { FixtureControls } from "@/components/fixture-controls";
 import { Fonts } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { ConnectionStatusProvider } from "@/hooks/use-connection-status";
@@ -30,7 +31,7 @@ export default function RootLayout() {
       <ConnectionStatusProvider>
         <ThemeProvider value={navTheme}>
           <StatusBar style={scheme === "dark" ? "light" : "dark"} />
-          <Stack screenOptions={{ headerTitleStyle: { fontFamily: Fonts.display, fontSize: 22, fontWeight: "400" } }}>
+          <Stack screenOptions={{ headerTitleStyle: { fontFamily: Fonts.display, fontSize: 22, fontWeight: "400" }, headerRight: () => <FixtureControls /> }}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="history/[id]" options={{ title: "Conversation" }} />
             <Stack.Screen name="people/[id]" options={{ title: "Person" }} />

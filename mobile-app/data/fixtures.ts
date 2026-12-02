@@ -1,8 +1,6 @@
 import type {
   Brief,
   DataSource,
-  DisplayMode,
-  DisplaySettings,
   Episode,
   EpisodeSummary,
   Fact,
@@ -290,7 +288,6 @@ function buildStore(now: number) {
     episodes,
     facts,
     recordings,
-    display: { mode: "name_and_facts" as DisplayMode, updatedAt: now - 2 * DAY },
   };
 }
 
@@ -374,12 +371,6 @@ export function createFixtureDataSource(getScenario: () => FixtureScenario): Dat
     confidence: f.confidence,
     sourceEpisodeId: f.sourceEpisodeId,
     createdAt: f.createdAt,
-  });
-
-  const toDisplaySettings = (): DisplaySettings => ({
-    mode: store.display.mode,
-    updatedAt: iso(store.display.updatedAt),
-    appliedToGlasses: getScenario() !== "glassesOffline",
   });
 
   async function simulate(kind: "read" | "write") {
@@ -542,17 +533,6 @@ export function createFixtureDataSource(getScenario: () => FixtureScenario): Dat
           : undefined,
       };
       return brief;
-    },
-
-    async getDisplaySettings() {
-      await simulate("read");
-      return toDisplaySettings();
-    },
-
-    async setDisplayMode(mode) {
-      await simulate("write");
-      store.display = { mode, updatedAt: Date.now() };
-      return toDisplaySettings();
     },
 
     async getConnectionStatus() {

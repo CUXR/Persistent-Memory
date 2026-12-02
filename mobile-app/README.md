@@ -2,10 +2,11 @@
 
 Companion app for the glasses. It lets the wearer browse saved conversations
 (episodes) and recordings the server is still processing, review and name the
-people the glasses have recognized, and choose what the glasses display when
-someone is recognized: nothing, the name, or the name plus server-selected facts.
-The app talks only to the backend and never to the glasses directly. The glasses
-app itself is separate (Kotlin, #39).
+people the glasses have recognized, and correct remembered facts. Saved
+conversations can be deleted with confirmation; their learned facts remain saved.
+The app talks only to the backend and never to the glasses directly. Display
+modes are selected and applied on the glasses by the separate Kotlin app (#39).
+The mobile app has no display selector or display-setting API calls.
 
 Built with Expo (SDK 54) and expo-router. One codebase runs on Android and iOS.
 
@@ -45,7 +46,7 @@ npm run lint
 | `app/history/[id].tsx` | Episode or recording detail and transcript (`kind` param) |
 | `app/(tabs)/people.tsx` | People list, with a "Needs a name" filter |
 | `app/people/[id].tsx` | Person detail: naming/renaming, summary, connections, facts |
-| `app/(tabs)/glasses.tsx` | Display selector, glasses preview, connection status |
+| `components/fixture-controls.tsx` | Development-only fixture scenario picker in screen headers |
 | `components/` | Shared UI: rows, badges, chips, loading/empty/error states |
 | `data/types.ts` | Data contract shared with #51 |
 | `data/fixtures.ts` | Fake `DataSource` used until the live API exists |
@@ -65,16 +66,32 @@ mirror `backend/app/models` and `backend/app/schema`:
   `Unknown person <UUID>` placeholder (`isUnnamed`) until the wearer names them.
 - **Facts** carry a `fact_category` (hobby, affiliation, visual descriptor) and
   a confidence. **Relationships** come from `person_edges`.
-- **Name + facts** on the glasses shows the person's `Brief` (`schema/briefing.py`):
-  top hobbies and affiliations.
+- **Display modes** belong to the glasses (#39), per the November 14 update to
+  #48. Briefings are provided by #34; the mobile app does not control the HUD.
 
 To connect the backend, implement `DataSource` against the API and provide it in
-place of `FixtureDataSourceProvider`; screens need no changes. Display settings
-and connection status have no backend counterpart yet.
+place of `FixtureDataSourceProvider`; screens need no changes. HTTP integration,
+fetching, pagination, and live mutations are owned by #51, using the shared
+contracts. Connection status is currently simulated too. The interface is ready
+for coordination with #51; agreement with its owner still needs confirmation.
 
 ## Reviewing states with fixtures
 
-In development builds, the bottom of the Glasses tab has a **fixture scenario**
-switch: Normal, Empty, Server error, Slow network, Saves fail, and Glasses
-offline. Every screen's loading, empty and error states can be reviewed with it.
-Renames and the display mode persist until the app restarts.
+The app has two tabs: **History** and **People**. The header's connection indicator
+is currently simulated; there is no Glasses tab or mobile display selector.
+
+In development builds, tap **Dev** in a screen header to choose a fixture scenario:
+Normal, Empty, Server error, Slow network, Saves fail, or Glasses offline. The
+picker remains accessible when a screen is empty or shows an error, so you can
+return to Normal. It is hidden in production builds. Every screen's loading,
+empty and error states can be reviewed with it.
+Renames, fact edits, and conversation deletions persist until the app restarts.
+
+## Acceptance checks still needed
+
+TypeScript and lint checks can run locally using the commands above. Before
+marking #48 complete, verify the fixture UI on both iOS and Android: rename a
+person, load additional history/people/fact pages, and review loading, empty,
+error, provisional-transcript, and save-failure states. Browser checks do not
+replace running on both mobile platforms. Coordinate the shared data, states,
+and actions with the owner of #51 before live integration.

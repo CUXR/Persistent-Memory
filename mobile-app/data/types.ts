@@ -121,15 +121,6 @@ export type HistoryItem = EpisodeSummary | RecordingSummary;
 
 // ── Glasses ─────────────────────────────────────────────────────
 
-export type DisplayMode = "off" | "name" | "name_and_facts";
-
-export type DisplaySettings = {
-  mode: DisplayMode;
-  updatedAt: ISODateString;
-  // False when the server saved the setting but the glasses haven't picked it up yet.
-  appliedToGlasses: boolean;
-};
-
 // schema/briefing.py: Brief (face path), the facts the server selects for the glasses.
 export type Brief = {
   personId: string;
@@ -157,8 +148,6 @@ export type DataSource = {
   updateFact(personId: string, factId: string, changes: { text: string; category: FactCategory | null }): Promise<Fact>;
   renamePerson(id: string, name: { firstName: string; lastName: string }): Promise<Person>;
   getBrief(personId: string): Promise<Brief>;
-  getDisplaySettings(): Promise<DisplaySettings>;
-  setDisplayMode(mode: DisplayMode): Promise<DisplaySettings>;
   getConnectionStatus(): Promise<ConnectionStatus>;
 };
 
