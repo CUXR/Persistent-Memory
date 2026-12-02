@@ -54,7 +54,8 @@ EMBEDDINGS = {
     conversation.episode_id: [(index + place % 5) / 8 for place in range(config.EMBEDDING_DIM)]
     for index, conversation in enumerate(CONVERSATIONS)
 }
-# The columns the migrated schema has at 0003_voice_discovery (and the eval tables), and those
+# The columns the migrated schema has at 0003_voice_discovery, which 0004_fact_retrieval leaves
+# unchanged for these tables (and the eval tables), and those
 # that are NOT NULL without a server default: an INSERT must stay within the first and supply all
 # of the second.
 SCHEMA_COLUMNS = {

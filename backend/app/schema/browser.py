@@ -79,7 +79,10 @@ class PersonSummaryOut(BaseModel):
 
 
 class FactSummaryOut(BaseModel):
-    """Stored fact for the browser, without its retrieval embedding."""
+    """Stored fact for the browser, without its retrieval embedding.
+
+    Facts stored without a category are shown as ``"general"``.
+    """
 
     id: UUID
     fact_category: str
@@ -94,7 +97,7 @@ class FactSummaryOut(BaseModel):
     def from_fact(cls, fact: FactOut) -> "FactSummaryOut":
         return cls(
             id=fact.id,
-            fact_category=fact.fact_category,
+            fact_category=fact.fact_category or "general",
             fact_text=fact.fact_text,
             confidence=fact.confidence,
             source=fact.source,

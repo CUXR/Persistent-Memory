@@ -21,7 +21,7 @@ services:
   api:
     image: python:3.12-slim
     container_name: persistent-memory-api
-    working_dir: /app
+    working_dir: /workspace/backend
     environment:
       DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/persistent_memory
       EMBEDDING_DIMENSION: 512
@@ -31,9 +31,10 @@ services:
       ALLOW_DEV_AUTH_FALLBACK: "true"
       CORS_ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
     volumes:
-      - ./:/app
+      - ../:/workspace
     command: >
-      sh -c "pip install --no-cache-dir -r requirements.txt &&
+      sh -c "pip install --no-cache-dir -e .. -r requirements.txt &&
+      alembic upgrade head &&
       uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
     ports:
       - "8000:8000"

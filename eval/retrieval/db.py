@@ -1,9 +1,9 @@
 """Postgres access for the benchmark: connections, the eval-owned tables, the dataset load.
 
 The benchmark database is a Neon branch migrated with ``alembic upgrade head``
-(``origin/main``'s migrations, head ``0003_voice_discovery``). This module talks
-to the migrated tables (``users``, ``people``, ``episodes``,
-``episode_participants``) in plain SQL, writing them the way the backend's
+(the backend's migrations). This module talks to the migrated tables
+(``users``, ``people``, ``episodes``, ``episode_participants``, which have not
+changed since ``0003_voice_discovery``) in plain SQL, writing them the way the backend's
 ingestion does: the dialogue goes into ``episodes.transcript`` as
 ``Sam: "..."`` lines and each episode gets its participant row. The schema has
 nowhere to keep a 1024-d summary embedding, so the embedding, the dialogue's

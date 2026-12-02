@@ -253,7 +253,7 @@ def _build_candidates(
     candidates.extend(
         MemoryCandidate(
             kind="fact",
-            text=f"{fact.fact_category} {fact.fact_text}".strip(),
+            text=f"{fact.fact_category or ''} {fact.fact_text}".strip(),
             payload=fact,
         )
         for fact in facts

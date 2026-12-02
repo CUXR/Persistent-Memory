@@ -61,16 +61,17 @@ def load_person_resolver() -> type[Any]:
     """Import the backend's ``PersonResolver`` class on first use.
 
     ``app.*`` is importable only with ``backend/`` on ``sys.path``, and its
-    settings object refuses to load without a database URL and an OpenAI key.
-    Nothing here connects to either, so placeholders are enough. Done lazily so
-    that importing the eval package never pulls in the backend. The import
-    takes a few seconds, so a caller that times queries calls this once up
-    front.
+    models import ``audio_pipeline`` from ``services/`` (both are on the path
+    already when the repo is pip-installed). Its settings object refuses to
+    load without a database URL and an OpenAI key. Nothing here connects to
+    either, so placeholders are enough. Done lazily so that importing the eval
+    package never pulls in the backend. The import takes a few seconds, so a
+    caller that times queries calls this once up front.
     """
 
-    backend_root = str(config.BACKEND_ROOT)
-    if backend_root not in sys.path:
-        sys.path.insert(0, backend_root)
+    for root in (str(config.SERVICES_ROOT), str(config.BACKEND_ROOT)):
+        if root not in sys.path:
+            sys.path.insert(0, root)
     os.environ.setdefault("DATABASE_URL", "sqlite+pysqlite:///:memory:")
     os.environ.setdefault("OPENAI_API_KEY", "unused")
 

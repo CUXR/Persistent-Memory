@@ -22,6 +22,7 @@ from .schema import QUERY_TYPES
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_ROOT = REPO_ROOT / "backend"
+SERVICES_ROOT = REPO_ROOT / "services"
 EVAL_ROOT = REPO_ROOT / "eval"
 RETRIEVAL_ROOT = EVAL_ROOT / "retrieval"
 DATA_DIR = RETRIEVAL_ROOT / "data"

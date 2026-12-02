@@ -1285,6 +1285,8 @@ def test_runtime_builds_the_live_components_without_loading_anything(monkeypatch
     monkeypatch.delenv("EVAL_JEV_MODEL", raising=False)
     monkeypatch.setattr(runtime, "JEV_SCORING_PATH", tmp_path / "jev_scoring.json")
     heavy = {"torch", "sentence_transformers", "transformers"}
+    # Other suites in the same session (the audio pipeline's) may have imported torch already.
+    loaded_before = heavy & set(sys.modules)
     live = runtime.Runtime(settings(), store_kind="memory", use_cache=False)
 
     assert live.cache is None
@@ -1294,7 +1296,7 @@ def test_runtime_builds_the_live_components_without_loading_anything(monkeypatch
     assert live.jev.url == "https://gateway.test/decisions"
     assert isinstance(live.embedder, BgeM3Embedder) and isinstance(live.scorer, BgeReranker)
     assert live.embedder.model_name == config.EMBEDDING_MODEL
-    assert not heavy & set(sys.modules)  # nothing loads a model until the first call
+    assert heavy & set(sys.modules) == loaded_before  # nothing loads a model until the first call
     assert live.jev_scoring("run-1") == JevScoringConfig(concurrency=3, salt="run-1")
     assert live.jev_scoring().label == JevScoringConfig().label
 

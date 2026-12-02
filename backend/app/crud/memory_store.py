@@ -97,13 +97,22 @@ class MemoryStore:
     """Typed, deterministic memory access layer over the project schema."""
 
     def __init__(self, db_url: str | None = None, owner_user_id: UUID | None = None) -> None:
-        """Create a store bound to an optional database URL and owner user."""
+        """Create a store bound to a database URL and owner user.
+
+        Args:
+            db_url: Override for the configured database URL.
+            owner_user_id: UUID of the user that owns all memory records
+                created and queried through this store. Application code
+                always passes it, and that user must exist. When it is
+                omitted the store adopts the oldest user, creating a default
+                owner in an empty database (single-user scripts and tests).
+        """
 
         self._db_url = db_url or settings.database_url
         self._owner_user_id = owner_user_id
         self._engine: Optional[Engine] = None
         self._Session: Optional[sessionmaker[Session]] = None
-        logger.info("MemoryStore created (db_url=%s, owner=%s)", self._db_url, owner_user_id)
+        logger.info("MemoryStore created (owner=%s)", owner_user_id)
 
     @property
     def owner_user_id(self) -> UUID | None:
@@ -160,12 +169,19 @@ class MemoryStore:
     def upsert_person(
         self,
         name: str,
-        aliases: Optional[list[str]] = None,
         face_key: Optional[str] = None,
         voice_key: Optional[str] = None,
         persona90: Optional[list[float]] = None,
+        *,
+        aliases: Optional[list[str]] = None,
     ) -> PersonOut:
-        """Create or update an interlocutor for the current owner."""
+        """Create or update an interlocutor for the current owner.
+
+        The lookup is case-insensitive on the person's display name within the
+        active owner scope. When a matching person already exists, the supplied
+        keys and persona vector are updated. ``aliases`` replaces the person's
+        alias list when given (``[]`` clears it); ``None`` leaves it untouched.
+        """
 
         data = PersonIn(
             name=name,
@@ -216,9 +232,10 @@ class MemoryStore:
                         session.flush()
                         logger.debug("Updated person id=%s name=%s", person.id, data.name)
 
-                    session.execute(delete(Alias).where(Alias.person_id == person.id))
-                    for alias in data.aliases:
-                        session.add(Alias(person_id=person.id, alias=alias))
+                    if aliases is not None:
+                        session.execute(delete(Alias).where(Alias.person_id == person.id))
+                        for alias in data.aliases:
+                            session.add(Alias(person_id=person.id, alias=alias))
 
                 return self._load_person(session, person.id)
             except IntegrityError as exc:
@@ -348,30 +365,33 @@ class MemoryStore:
         person_id: UUID,
         fact_text: str,
         confidence: float = 1.0,
+        fact_category: Optional[str] = "general",
         episode_id: Optional[UUID] = None,
         valid_from: Optional[datetime] = None,
         valid_to: Optional[datetime] = None,
         *,
-        fact_category: str = "general",
         source: Optional[UUID] = None,
         embedding: Optional[list[float]] = None,
     ) -> UUID:
         """Persist a structured fact about a person.
 
-        ``source`` is the canonical episode UUID field. ``episode_id`` remains
-        accepted as a backward-compatible alias.
+        ``episode_id`` is the episode the fact was learned from; ``source`` is
+        accepted as another name for it. ``fact_category`` defaults to
+        ``"general"``; pass ``None`` to store the fact uncategorized.
+
+        Returns:
+            The UUID of the created fact row.
         """
 
         if source is not None and episode_id is not None and source != episode_id:
             raise ValueError("write_fact received conflicting source and episode_id values")
 
-        source_id = source or episode_id
         data = FactIn(
             person_id=person_id,
-            fact_category=fact_category,
             fact_text=fact_text,
             confidence=confidence,
-            source=source_id,
+            fact_category=fact_category,
+            episode_id=source or episode_id,
             embedding=embedding,
             valid_from=valid_from,
             valid_to=valid_to,
@@ -381,15 +401,15 @@ class MemoryStore:
             with session.begin():
                 owner = self._get_or_create_owner(session)
                 self._assert_person_exists(session, data.person_id, owner.id)
-                self._assert_episode_exists(session, data.source, owner.id)
+                self._assert_episode_exists(session, data.episode_id, owner.id)
 
                 row = PersonFact(
                     person_id=data.person_id,
-                    fact_category=data.fact_category,
-                    source=data.source,
                     fact_text=data.fact_text,
+                    fact_category=data.fact_category,
                     embedding=data.embedding,
                     confidence=_decimal(data.confidence),
+                    source_episode_id=data.episode_id,
                     valid_from=data.valid_from,
                     valid_to=data.valid_to,
                 )
@@ -554,7 +574,10 @@ class MemoryStore:
                 self._assert_person_exists(session, person_id, owner.id)
                 rows = session.execute(
                     select(PersonFact.fact_category, PersonFact.fact_text)
-                    .where(PersonFact.person_id == person_id)
+                    .where(
+                        PersonFact.person_id == person_id,
+                        PersonFact.fact_category.isnot(None),
+                    )
                     .order_by(PersonFact.created_at.desc())
                 ).all()
 
@@ -601,12 +624,12 @@ class MemoryStore:
             facts = [
                 FactOut(
                     id=row.id,
-                    fact_category=row.fact_category,
                     fact_text=row.fact_text,
                     confidence=_float(row.confidence),
-                    source=row.source,
+                    fact_category=row.fact_category,
+                    episode_id=row.source_episode_id,
+                    source=row.source_episode_id,
                     embedding=row.embedding,
-                    episode_id=row.source,
                     valid_from=_iso(row.valid_from),
                     valid_to=_iso(row.valid_to),
                     created_at=_iso(row.created_at) or "",
@@ -722,7 +745,7 @@ class MemoryStore:
             )
 
     def get_person(self, person_id: UUID) -> PersonOut:
-        """Return one stored person record for the current owner user."""
+        """Load an explicitly selected person within the current owner scope."""
 
         with self.Session() as session:
             with session.begin():

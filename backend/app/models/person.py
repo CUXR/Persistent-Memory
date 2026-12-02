@@ -10,6 +10,7 @@ from sqlalchemy.types import JSON
 
 from ..core.config import get_settings
 from ..core.database import Base, TimestampMixin, UUIDPrimaryKeyMixin
+from .voice import VOICE_VECTOR_TYPE
 
 settings = get_settings()
 
@@ -44,7 +45,7 @@ class Person(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     last_name: Mapped[str] = mapped_column(String(100), nullable=False, default="")
     display_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
     face_embedding: Mapped[list[float] | None] = mapped_column(VECTOR_TYPE, nullable=True)
-    voice_embedding: Mapped[list[float] | None] = mapped_column(VECTOR_TYPE, nullable=True)
+    voice_embedding: Mapped[list[float] | None] = mapped_column(VOICE_VECTOR_TYPE, nullable=True)
     face_embedding_model: Mapped[str | None] = mapped_column(String(100), nullable=True)
     voice_embedding_model: Mapped[str | None] = mapped_column(String(100), nullable=True)
     face_key: Mapped[str | None] = mapped_column(String(255), nullable=True)
@@ -116,13 +117,16 @@ class PersonFact(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         nullable=False,
         index=True,
     )
-    fact_category: Mapped[str] = mapped_column(String(50), nullable=False, default="general")
-    source: Mapped[Any | None] = mapped_column(
+    source_episode_id: Mapped[Any | None] = mapped_column(
         ForeignKey("episodes.id", ondelete="SET NULL"),
         nullable=True,
         index=True,
     )
     fact_text: Mapped[str] = mapped_column(Text, nullable=False)
+    # NULL means uncategorized; the CHECK constraint above lists the allowed values.
+    fact_category: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    source: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # Optional text embedding of the fact (retrieval_embedding_dimension wide).
     embedding: Mapped[list[float] | None] = mapped_column(FACT_VECTOR_TYPE, nullable=True)
     confidence: Mapped[Decimal | None] = mapped_column(Numeric(4, 3), nullable=True)
     valid_from: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

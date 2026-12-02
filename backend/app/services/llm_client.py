@@ -90,6 +90,8 @@ class LLMClient:
         max_retries: int | None = None,
     ) -> None:
         settings = get_settings()
+        if not (api_key or settings.openai_api_key):
+            raise ValueError("OPENAI_API_KEY is required for memory extraction")
         try:
             from openai import AsyncOpenAI
         except ModuleNotFoundError as exc:

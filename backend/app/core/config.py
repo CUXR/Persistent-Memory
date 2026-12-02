@@ -1,7 +1,8 @@
 from functools import lru_cache
 import json
+from pathlib import Path
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -44,9 +45,17 @@ class Settings(BaseSettings):
     database_url: str  # e.g. postgresql+psycopg://user:pass@host:5432/db
 
     # ------------------------------------------------------------------ #
-    # Embeddings                                                           #
+    # Face embeddings (voice embeddings use a fixed model dimension)       #
     # ------------------------------------------------------------------ #
     embedding_dimension: int = 512
+    # Squared L2 distance between unit-normalized embeddings (FAISS IndexFlatL2);
+    # equals 2 - 2*cosine. Validated on LFW; see docs/face_threshold_validation.md.
+    face_match_l2_threshold: float = Field(default=1.3, gt=0, le=4)
+    db_echo: bool = False
+
+    # ------------------------------------------------------------------ #
+    # Memory retrieval (text embeddings and ranking for stored facts)     #
+    # ------------------------------------------------------------------ #
     retrieval_embedding_dimension: int = 1024
     retrieval_bi_encoder_model: str = "BAAI/bge-m3"
     retrieval_reranker_model: str = "BAAI/bge-reranker-v2-m3"
@@ -54,7 +63,6 @@ class Settings(BaseSettings):
     retrieval_bi_encoder_min_score: float = 0.0
     retrieval_reranker_top_k: int = 20
     retrieval_reranker_min_score: float = 0.0
-    db_echo: bool = False
 
     # ------------------------------------------------------------------ #
     # Memory browser API (frontend integration)                           #
@@ -87,11 +95,15 @@ class Settings(BaseSettings):
         return parse_cors_origins(self.cors_allowed_origins)
 
     # ------------------------------------------------------------------ #
-    # OpenAI / LLM — api key required; model and retries have defaults    #
+    # Model processing — keys are required only by the relevant service     #
     # ------------------------------------------------------------------ #
-    openai_api_key: str  # required — set OPENAI_API_KEY in .env
+    openai_api_key: str | None = None  # required only when extracting memories
     openai_model: str = "gpt-4o-mini"
     openai_max_retries: int = 2
+    hf_token: str | None = None
+    recording_directory: Path = Path("recordings")
+    voice_match_threshold: float = Field(default=0.75, ge=0, le=1)
+    voice_match_margin: float = Field(default=0.15, gt=0, le=2)
 
     model_config = SettingsConfigDict(
         env_file=".env",

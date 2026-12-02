@@ -1,23 +1,32 @@
 """
 backend/app/schema/memory.py
 ──────────────
-Pydantic models for the EgoMem memory store.
+Pydantic models for the memory store.
 
-Every public method on MemoryStore accepts and returns these models.
+Design notes:
+  - "In" models  = what you pass INTO a method  (write inputs)
+  - "Out" models = what you get BACK from a method (read outputs)
+  - ProfileContext = the composite shape returned by get_profile_context()
 """
 
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from ..core.config import get_settings
 
 settings = get_settings()
 
+# Categories the extraction model may assign (the structured-output target in
+# schema/ingestion.py). Also the categories used for disambiguation hints.
+PersonFactCategory = Literal["visual_descriptor", "affiliation", "hobby"]
+
+# Every category the store accepts; mirrors the DB CHECK constraint on
+# person_facts.fact_category. A NULL category means "uncategorized".
 _FACT_CATEGORIES = {
     "general",
     "visual_descriptor",
@@ -104,21 +113,21 @@ class EpisodeIn(BaseModel):
 
 
 class FactIn(BaseModel):
-    """Input shape for saving one fact."""
+    """Input for write_fact() and for facts committed by conversation ingestion."""
 
     person_id: UUID
-    fact_category: str = "general"
     fact_text: str = Field(..., min_length=1)
     confidence: float = 1.0
-    source: Optional[UUID] = None
+    fact_category: Optional[str] = None
+    episode_id: Optional[UUID] = None
     embedding: list[float] | None = None
     valid_from: Optional[datetime] = None
     valid_to: Optional[datetime] = None
 
     @field_validator("fact_category")
     @classmethod
-    def validate_fact_category(cls, v: str) -> str:
-        return _normalize_fact_category(v)
+    def validate_fact_category(cls, v: Optional[str]) -> Optional[str]:
+        return None if v is None else _normalize_fact_category(v)
 
     @field_validator("confidence")
     @classmethod
@@ -199,34 +208,47 @@ class PersonOut(BaseModel):
     face_key: Optional[str]
     voice_key: Optional[str]
     persona90: list[float]
-    aliases: list[str]
+    aliases: list[str] = Field(default_factory=list)
     created_at: str
     updated_at: str
 
 
 class FactOut(BaseModel):
-    """Output shape for one stored fact."""
+    """Output shape for one stored fact.
+
+    ``episode_id`` is the episode the fact was learned from. ``source`` is the
+    same value under the name the memory browser and retrieval code use; the
+    two are kept equal.
+    """
 
     id: UUID
-    fact_category: str
     fact_text: str
     confidence: float
-    source: Optional[UUID]
-    embedding: list[float] | None = None
+    fact_category: Optional[str] = None
     episode_id: Optional[UUID] = None
+    source: Optional[UUID] = None
+    embedding: list[float] | None = None
     valid_from: Optional[str]
     valid_to: Optional[str]
     created_at: str
 
     @field_validator("fact_category")
     @classmethod
-    def validate_fact_category(cls, v: str) -> str:
-        return _normalize_fact_category(v)
+    def validate_fact_category(cls, v: Optional[str]) -> Optional[str]:
+        return None if v is None else _normalize_fact_category(v)
 
     @field_validator("embedding")
     @classmethod
     def validate_embedding(cls, v: list[float] | None) -> list[float] | None:
         return _check_retrieval_embedding(v)
+
+    @model_validator(mode="after")
+    def mirror_source_episode(self) -> "FactOut":
+        if self.source is None:
+            self.source = self.episode_id
+        elif self.episode_id is None:
+            self.episode_id = self.source
+        return self
 
 
 class PrefOut(BaseModel):
@@ -257,7 +279,7 @@ class EdgeOut(BaseModel):
 
 
 class ProfileContext(BaseModel):
-    """Output shape returned by ``get_profile_context(person_id)``."""
+    """Everything stored about one person, returned by get_profile_context()."""
 
     facts: list[FactOut] = Field(default_factory=list)
     prefs: list[PrefOut] = Field(default_factory=list)

@@ -58,12 +58,14 @@ yarn-error.log
 # Logs
 *.log
 logs/
+recordings/
 
 # OS
 .DS_Store
 Thumbs.db
 
 # Project-local docs/agent metadata
+ISSUES.md
 AGENTS.md
 CLAUDE.md
 .claude/

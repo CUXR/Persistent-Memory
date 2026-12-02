@@ -542,7 +542,7 @@ def test_loading_the_backend_keeps_settings_that_are_already_set(monkeypatch):
 
 
 def test_resolver_brings_in_the_backend_by_itself_and_only_on_first_use(tmp_path):
-    """Outside pytest, nothing has put ``backend/`` on the path or set the backend's required settings."""
+    """Outside pytest, nothing has put ``backend/`` or ``services/`` on the path or set the backend's required settings."""
 
     script = """
 import json, os, sys
