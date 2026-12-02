@@ -17,31 +17,46 @@ type DataSourceContextValue = {
 
 const DataSourceContext = createContext<DataSourceContextValue | undefined>(undefined);
 
-export function FixtureDataSourceProvider({ children }: { children: ReactNode }) {
-  const [scenario, setScenarioState] = useState<FixtureScenario>("normal");
+// #51 can supply its live DataSource here without changing screen components.
+export function DataSourceProvider({ children, source, fixtures }: {
+  children: ReactNode;
+  source: DataSource;
+  fixtures?: DataSourceContextValue["fixtures"];
+}) {
   const [revision, setRevision] = useState(0);
-  const scenarioRef = useRef(scenario);
-
-  const [source] = useState(() => createFixtureDataSource(() => scenarioRef.current));
 
   const value = useMemo<DataSourceContextValue>(
     () => ({
       source,
       revision,
       invalidate: () => setRevision((r) => r + 1),
-      fixtures: {
-        scenario,
+      fixtures: fixtures ? {
+        scenario: fixtures.scenario,
         setScenario: (next) => {
-          scenarioRef.current = next;
-          setScenarioState(next);
+          fixtures.setScenario(next);
           setRevision((r) => r + 1);
         },
-      },
+      } : undefined,
     }),
-    [source, revision, scenario],
+    [source, revision, fixtures],
   );
 
   return <DataSourceContext.Provider value={value}>{children}</DataSourceContext.Provider>;
+}
+
+export function FixtureDataSourceProvider({ children }: { children: ReactNode }) {
+  const [scenario, setScenarioState] = useState<FixtureScenario>("normal");
+  const scenarioRef = useRef(scenario);
+  const [source] = useState(() => createFixtureDataSource(() => scenarioRef.current));
+  const fixtures = useMemo(() => ({
+    scenario,
+    setScenario: (next: FixtureScenario) => {
+      scenarioRef.current = next;
+      setScenarioState(next);
+    },
+  }), [scenario]);
+
+  return <DataSourceProvider source={source} fixtures={fixtures}>{children}</DataSourceProvider>;
 }
 
 export function useDataSource() {

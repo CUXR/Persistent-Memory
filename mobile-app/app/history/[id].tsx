@@ -235,7 +235,11 @@ function RecordingHeader({ recording }: { recording: Recording }) {
         </AppText>
         <MemoryBadge state={recording.status} />
       </View>
-      <PersonChip person={recording.person} />
+      {recording.person ? (
+        <PersonChip person={recording.person} />
+      ) : (
+        <AppText variant="heading">Unidentified person</AppText>
+      )}
 
       <View style={[styles.banner, { backgroundColor: bg, borderColor: fg }]}>
         <Ionicons name={failed ? "close-circle-outline" : "hourglass-outline"} size={18} color={fg} />

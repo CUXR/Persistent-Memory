@@ -2,6 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Tabs } from "expo-router";
 import React, { ComponentProps } from "react";
 import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ConnectionPill } from "@/components/connection-pill";
 import { FixtureControls } from "@/components/fixture-controls";
@@ -19,6 +20,7 @@ function tabIcon(name: IconName) {
 
 export default function TabLayout() {
   const colors = useTheme();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -26,6 +28,9 @@ export default function TabLayout() {
         tabBarActiveTintColor: colors.tabIconSelected,
         tabBarInactiveTintColor: colors.tabIconDefault,
         tabBarButton: HapticTab,
+        tabBarStyle: { height: 64 + insets.bottom, paddingBottom: insets.bottom + 6 },
+        tabBarLabelStyle: { fontSize: 12, lineHeight: 16 },
+        tabBarIconStyle: { width: 24, height: 24 },
         headerTitleStyle: { fontFamily: Fonts.display, fontSize: 22, fontWeight: "400" },
         headerRight: () => <View style={{ flexDirection: "row", alignItems: "center" }}><FixtureControls /><ConnectionPill /></View>,
       }}

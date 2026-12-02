@@ -1,5 +1,4 @@
 import type {
-  Brief,
   DataSource,
   Episode,
   EpisodeSummary,
@@ -22,6 +21,7 @@ export type FixtureScenario =
   | "error"
   | "slow"
   | "saveFails"
+  | "unidentified"
   | "glassesOffline";
 
 export const FIXTURE_SCENARIOS: { value: FixtureScenario; label: string }[] = [
@@ -30,13 +30,13 @@ export const FIXTURE_SCENARIOS: { value: FixtureScenario; label: string }[] = [
   { value: "error", label: "Server error" },
   { value: "slow", label: "Slow network" },
   { value: "saveFails", label: "Saves fail" },
+  { value: "unidentified", label: "Unidentified partner" },
   { value: "glassesOffline", label: "Glasses offline" },
 ];
 
 const HISTORY_PAGE_SIZE = 15;
 const PEOPLE_PAGE_SIZE = 10;
 const FACT_PAGE_SIZE = 8;
-const BRIEF_MAX_FACTS = 3;
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -157,7 +157,7 @@ type StoredEpisode = {
   topic: number;
   importanceScore: number;
 };
-type StoredFact = Fact & { personId: string };
+type StoredFact = Fact & { personId: string; createdAt: string };
 type StoredRecording = {
   id: string;
   personId: string;
@@ -347,7 +347,7 @@ export function createFixtureDataSource(getScenario: () => FixtureScenario): Dat
     id: r.id,
     startTime: iso(r.startTime),
     durationSeconds: r.turns.length ? r.turns[r.turns.length - 1].endSeconds : 95,
-    person: personRef(r.personId),
+    person: getScenario() === "unidentified" ? undefined : personRef(r.personId),
     status: r.status,
     stage: r.stage,
     transcriptPreview: r.turns[0]?.text ?? "",
@@ -447,7 +447,9 @@ export function createFixtureDataSource(getScenario: () => FixtureScenario): Dat
       const recording: Recording = {
         ...recordingSummary(r),
         error: r.error,
-        transcript: withLabels(r.turns),
+        transcript: withLabels(getScenario() === "unidentified" ? r.turns.map((turn) => (
+          turn.speaker === "interlocutor" ? { ...turn, speaker: "unknown" as const, personId: undefined } : turn
+        )) : r.turns),
         failedSegmentCount: r.failedSegmentCount,
       };
       return recording;
@@ -509,30 +511,6 @@ export function createFixtureDataSource(getScenario: () => FixtureScenario): Dat
       p.lastName = lastName.trim();
       p.unnamed = false;
       return toPerson(p);
-    },
-
-    async getBrief(personId) {
-      await simulate("read");
-      const p = findPerson(personId);
-      if (!p) throw notFound("person");
-      const top = (category: FactCategory) =>
-        store.facts
-          .filter((f) => f.personId === personId && f.category === category)
-          .sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0))
-          .slice(0, BRIEF_MAX_FACTS)
-          .map((f) => f.text);
-      const latest = store.episodes.find((e) => e.personId === personId);
-      const brief: Brief = {
-        personId,
-        displayName: p.unnamed ? undefined : displayName(p),
-        isUnnamed: p.unnamed,
-        hobbies: top("hobby"),
-        affiliations: top("affiliation"),
-        lastInteraction: latest
-          ? { date: iso(latest.startTime), summary: episodeSummary(latest).summary }
-          : undefined,
-      };
-      return brief;
     },
 
     async getConnectionStatus() {

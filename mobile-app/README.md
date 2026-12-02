@@ -36,6 +36,7 @@ Checks:
 ```sh
 npx tsc --noEmit
 npm run lint
+npm run test:fixtures
 ```
 
 ## Structure
@@ -70,7 +71,8 @@ mirror `backend/app/models` and `backend/app/schema`:
   #48. Briefings are provided by #34; the mobile app does not control the HUD.
 
 To connect the backend, implement `DataSource` against the API and provide it in
-place of `FixtureDataSourceProvider`; screens need no changes. HTTP integration,
+place of `FixtureDataSourceProvider` using
+`<DataSourceProvider source={liveSource}>`; screens need no changes. HTTP integration,
 fetching, pagination, and live mutations are owned by #51, using the shared
 contracts. Connection status is currently simulated too. The interface is ready
 for coordination with #51; agreement with its owner still needs confirmation.
@@ -81,7 +83,10 @@ The app has two tabs: **History** and **People**. The header's connection indica
 is currently simulated; there is no Glasses tab or mobile display selector.
 
 In development builds, tap **Dev** in a screen header to choose a fixture scenario:
-Normal, Empty, Server error, Slow network, Saves fail, or Glasses offline. The
+Normal, Empty, Server error, Slow network, Saves fail, Unidentified partner, or
+Glasses offline. Unidentified partner previews #49/#54's provisional recordings
+before a new person is persisted, without offering a link to a nonexistent
+profile. The
 picker remains accessible when a screen is empty or shows an error, so you can
 return to Normal. It is hidden in production builds. Every screen's loading,
 empty and error states can be reviewed with it.

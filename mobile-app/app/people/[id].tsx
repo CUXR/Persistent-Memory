@@ -337,7 +337,7 @@ function FactRow({ fact, personId }: { fact: Fact; personId: string }) {
   const sourceId = fact.sourceEpisodeId;
   const details = [
     fact.category ? FACT_CATEGORY_LABELS[fact.category] : undefined,
-    `Learned ${formatDate(fact.createdAt)}`,
+    fact.createdAt ? `Learned ${formatDate(fact.createdAt)}` : undefined,
     formatConfidence(fact.confidence),
   ].filter(Boolean);
 
@@ -351,9 +351,9 @@ function FactRow({ fact, personId }: { fact: Fact; personId: string }) {
       />
       <View style={styles.factBody}>
         <FactEditor fact={fact} personId={personId} />
-        <AppText variant="caption" tone="subtle">
-          {details.join(" · ")}
-        </AppText>
+        {details.length > 0 ? (
+          <AppText variant="caption" tone="subtle">{details.join(" · ")}</AppText>
+        ) : null}
         {sourceId ? (
           <Pressable accessibilityRole="link" hitSlop={8} onPress={() => openEpisode(sourceId)}>
             <AppText variant="caption" tone="tint">

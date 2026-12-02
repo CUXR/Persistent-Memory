@@ -1,6 +1,6 @@
-// Shared contract between the UI (#48) and app logic / backend integration (#51).
-// Screens only talk to `DataSource`; #51 provides a live implementation, fixtures.ts a fake one.
-// Shapes mirror backend/app/models and backend/app/schema, camelCased.
+// UI-facing contract proposed for coordination between #48 and #51.
+// Screens only talk to DataSource; HTTP mapping belongs in #51's adapter.
+// These enriched screen models are not the backend's wire response schemas.
 
 export type ISODateString = string;
 
@@ -32,9 +32,10 @@ export type Fact = {
   id: string;
   text: string;
   category: FactCategory | null;
-  confidence: number | null;
+  confidence?: number | null;
   sourceEpisodeId?: string;
-  createdAt: ISODateString;
+  // #34's fact pages may only supply id/text and their category envelope.
+  createdAt?: ISODateString;
 };
 
 // models/memory.py: Summary
@@ -105,7 +106,8 @@ export type RecordingSummary = {
   id: string;
   startTime: ISODateString;
   durationSeconds: number;
-  person: PersonRef;
+  // #49/#54 can retain provisional speech before a new person is persisted.
+  person?: PersonRef;
   status: RecordingStatus;
   stage: string;
   transcriptPreview: string;
@@ -120,16 +122,6 @@ export type Recording = RecordingSummary & {
 export type HistoryItem = EpisodeSummary | RecordingSummary;
 
 // ── Glasses ─────────────────────────────────────────────────────
-
-// schema/briefing.py: Brief (face path), the facts the server selects for the glasses.
-export type Brief = {
-  personId: string;
-  displayName?: string;
-  isUnnamed: boolean;
-  hobbies: string[];
-  affiliations: string[];
-  lastInteraction?: { date: ISODateString; summary?: string };
-};
 
 // A rejected getConnectionStatus() means the server itself is unreachable.
 export type ConnectionStatus = {
@@ -147,7 +139,6 @@ export type DataSource = {
   listFacts(personId: string, params: { category?: FactCategory; cursor?: string }): Promise<Page<Fact>>;
   updateFact(personId: string, factId: string, changes: { text: string; category: FactCategory | null }): Promise<Fact>;
   renamePerson(id: string, name: { firstName: string; lastName: string }): Promise<Person>;
-  getBrief(personId: string): Promise<Brief>;
   getConnectionStatus(): Promise<ConnectionStatus>;
 };
 

@@ -54,13 +54,13 @@ export default function HistoryScreen() {
           />
         ) : (
           <ListRow
-            title={personLabel(item.person)}
+            title={item.person ? personLabel(item.person) : "Unidentified person"}
             meta={formatTime(item.startTime)}
             subtitle={recordingSubtitle(item)}
             subtitleLines={2}
             tentative
             badge={<MemoryBadge state={item.status} />}
-            leading={<Avatar id={item.person.id} name={item.person.displayName} size={36} />}
+            leading={<Avatar id={item.person?.id ?? item.id} name={item.person?.displayName ?? "Unknown"} size={36} />}
             showChevron={false}
             onPress={() => openHistoryItem(item)}
             style={[
