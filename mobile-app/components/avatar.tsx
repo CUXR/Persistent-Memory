@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/app-text";
 
-const PALETTE = ["#4C8DAE", "#8E6CC0", "#C0765A", "#4E9A72", "#B5832E", "#5A6FC0", "#B05A84", "#3E8F8F"];
+const PALETTE = ["#626F55", "#7C655C", "#656F78", "#79667A", "#846C47", "#626E64"];
 
 function hash(text: string) {
   let h = 0;

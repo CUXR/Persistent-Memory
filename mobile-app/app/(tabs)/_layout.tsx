@@ -4,6 +4,7 @@ import React, { ComponentProps } from "react";
 
 import { ConnectionPill } from "@/components/connection-pill";
 import { HapticTab } from "@/components/haptic-tab";
+import { Fonts } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
@@ -23,6 +24,7 @@ export default function TabLayout() {
         tabBarActiveTintColor: colors.tabIconSelected,
         tabBarInactiveTintColor: colors.tabIconDefault,
         tabBarButton: HapticTab,
+        headerTitleStyle: { fontFamily: Fonts.display, fontSize: 22, fontWeight: "400" },
         headerRight: () => <ConnectionPill />,
       }}
     >
