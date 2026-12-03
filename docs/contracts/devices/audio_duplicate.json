@@ -1,0 +1,63 @@
+{
+  "description": "A retry with the same Idempotency-Key: the original result, nothing applied twice.",
+  "request": {
+    "method": "POST",
+    "path": "/devices/glasses-1/audio",
+    "headers": {
+      "X-Owner-Id": "00000000-0000-4000-8000-000000000001",
+      "Idempotency-Key": "00000000-0000-4000-8000-0000000000b2",
+      "X-Capture-Sequence": "0",
+      "X-Captured-At": "2026-03-01T12:00:00Z",
+      "Content-Type": "audio/wav"
+    },
+    "body": "<WAV, 10 s mono 16 kHz PCM, speech from 1 s to 9 s>"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "upload_id": "00000000-0000-4000-8000-0000000000b2",
+      "kind": "audio",
+      "sequence": 0,
+      "captured_at": "2026-03-01T12:00:00Z",
+      "duplicate": true,
+      "ordering": "in_order",
+      "person_id": "00000000-0000-4000-8000-0000000000a1",
+      "brief": {
+        "person_id": "00000000-0000-4000-8000-0000000000a1",
+        "display_name": "Sam Lee",
+        "is_unnamed": false,
+        "hobbies": {
+          "items": [
+            {
+              "id": "00000000-0000-4000-8000-000000000f10",
+              "text": "Rock climbing"
+            }
+          ],
+          "next_cursor": null
+        },
+        "affiliations": {
+          "items": [],
+          "next_cursor": null
+        },
+        "visual_descriptors": {
+          "items": [],
+          "next_cursor": null
+        },
+        "last_interaction": null
+      },
+      "conversation": {
+        "id": "00000000-0000-4000-9000-000000000001",
+        "status": "provisional",
+        "person_id": "00000000-0000-4000-8000-0000000000a1",
+        "started_at": "2026-03-01T12:00:01Z",
+        "last_speech_at": "2026-03-01T12:00:09Z"
+      },
+      "faces_detected": null,
+      "audio": {
+        "speech_seconds": 8.0,
+        "retained": true,
+        "transcription_status": "complete"
+      }
+    }
+  }
+}

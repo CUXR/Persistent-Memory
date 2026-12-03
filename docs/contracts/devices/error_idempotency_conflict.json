@@ -1,0 +1,21 @@
+{
+  "description": "An Idempotency-Key reused for a different upload.",
+  "request": {
+    "method": "POST",
+    "path": "/devices/glasses-1/frames",
+    "headers": {
+      "X-Owner-Id": "00000000-0000-4000-8000-000000000001",
+      "Idempotency-Key": "00000000-0000-4000-8000-0000000000b1",
+      "X-Capture-Sequence": "7",
+      "X-Captured-At": "2026-03-01T12:00:30Z",
+      "Content-Type": "image/jpeg"
+    },
+    "body": "<JPEG bytes>"
+  },
+  "response": {
+    "status": 409,
+    "body": {
+      "detail": "Idempotency-Key was already used for a different upload"
+    }
+  }
+}

@@ -1,5 +1,5 @@
 """API route modules."""
 
-from . import briefing, user
+from . import briefing, devices, transcripts, user
 
-__all__ = ["briefing", "user"]
+__all__ = ["briefing", "devices", "transcripts", "user"]

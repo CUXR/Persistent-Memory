@@ -1,0 +1,35 @@
+{
+  "description": "Recent captured conversations, provisional ones included, newest first.",
+  "request": {
+    "method": "GET",
+    "path": "/transcripts/conversations?limit=20",
+    "headers": {
+      "X-Owner-Id": "00000000-0000-4000-8000-000000000001"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-9000-000000000001",
+          "device_id": "glasses-1",
+          "person_id": "00000000-0000-4000-8000-0000000000a1",
+          "display_name": "Sam Lee",
+          "is_unnamed": false,
+          "status": "provisional",
+          "started_at": "2026-03-01T12:00:01Z",
+          "last_speech_at": "2026-03-01T12:00:09Z",
+          "qualified_at": null,
+          "ended_at": null,
+          "end_reason": null,
+          "transcription_pending": false,
+          "extraction_status": null,
+          "episode_id": null,
+          "preview": "Nice to meet you, I'm Sam part 0"
+        }
+      ],
+      "next_cursor": null
+    }
+  }
+}

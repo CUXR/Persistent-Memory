@@ -1,0 +1,21 @@
+{
+  "description": "X-Captured-At without a timezone, or in the future.",
+  "request": {
+    "method": "POST",
+    "path": "/devices/glasses-1/frames",
+    "headers": {
+      "X-Owner-Id": "00000000-0000-4000-8000-000000000001",
+      "Idempotency-Key": "<new UUID>",
+      "X-Capture-Sequence": "3",
+      "X-Captured-At": "2026-03-01T12:00:10",
+      "Content-Type": "image/jpeg"
+    },
+    "body": "<JPEG bytes>"
+  },
+  "response": {
+    "status": 422,
+    "body": {
+      "detail": "X-Captured-At must include a timezone"
+    }
+  }
+}

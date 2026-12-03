@@ -1,0 +1,16 @@
+{
+  "description": "An audio status request for an unknown upload, or another owner's.",
+  "request": {
+    "method": "GET",
+    "path": "/devices/glasses-1/audio/00000000-0000-4000-8000-00000000dead",
+    "headers": {
+      "X-Owner-Id": "00000000-0000-4000-8000-000000000001"
+    }
+  },
+  "response": {
+    "status": 404,
+    "body": {
+      "detail": "Audio upload not found"
+    }
+  }
+}

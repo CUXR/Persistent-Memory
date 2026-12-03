@@ -1,0 +1,59 @@
+{
+  "description": "A frame older than one already applied: acknowledged, but it changes nothing.",
+  "request": {
+    "method": "POST",
+    "path": "/devices/glasses-1/frames",
+    "headers": {
+      "X-Owner-Id": "00000000-0000-4000-8000-000000000001",
+      "Idempotency-Key": "00000000-0000-4000-8000-0000000000b3",
+      "X-Capture-Sequence": "1",
+      "X-Captured-At": "2026-03-01T11:59:55Z",
+      "Content-Type": "image/jpeg"
+    },
+    "body": "<JPEG bytes>"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "upload_id": "00000000-0000-4000-8000-0000000000b3",
+      "kind": "frame",
+      "sequence": 1,
+      "captured_at": "2026-03-01T11:59:55Z",
+      "duplicate": false,
+      "ordering": "late",
+      "person_id": "00000000-0000-4000-8000-0000000000a1",
+      "brief": {
+        "person_id": "00000000-0000-4000-8000-0000000000a1",
+        "display_name": "Sam Lee",
+        "is_unnamed": false,
+        "hobbies": {
+          "items": [
+            {
+              "id": "00000000-0000-4000-8000-000000000f10",
+              "text": "Rock climbing"
+            }
+          ],
+          "next_cursor": null
+        },
+        "affiliations": {
+          "items": [],
+          "next_cursor": null
+        },
+        "visual_descriptors": {
+          "items": [],
+          "next_cursor": null
+        },
+        "last_interaction": null
+      },
+      "conversation": {
+        "id": "00000000-0000-4000-9000-000000000001",
+        "status": "provisional",
+        "person_id": "00000000-0000-4000-8000-0000000000a1",
+        "started_at": "2026-03-01T12:00:01Z",
+        "last_speech_at": "2026-03-01T12:00:09Z"
+      },
+      "faces_detected": 0,
+      "audio": null
+    }
+  }
+}

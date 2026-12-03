@@ -1,0 +1,20 @@
+{
+  "description": "Missing or malformed X-Owner-Id, or one that names no user (any route).",
+  "request": {
+    "method": "POST",
+    "path": "/devices/glasses-1/frames",
+    "headers": {
+      "Idempotency-Key": "<new UUID>",
+      "X-Capture-Sequence": "3",
+      "X-Captured-At": "2026-03-01T12:00:10Z",
+      "Content-Type": "image/jpeg"
+    },
+    "body": "<JPEG bytes>"
+  },
+  "response": {
+    "status": 401,
+    "body": {
+      "detail": "X-Owner-Id must name an existing user"
+    }
+  }
+}

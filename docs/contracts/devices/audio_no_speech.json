@@ -1,0 +1,35 @@
+{
+  "description": "A chunk without speech is acknowledged and not kept.",
+  "request": {
+    "method": "POST",
+    "path": "/devices/glasses-1/audio",
+    "headers": {
+      "X-Owner-Id": "00000000-0000-4000-8000-000000000001",
+      "Idempotency-Key": "00000000-0000-4000-8000-0000000000b5",
+      "X-Capture-Sequence": "1",
+      "X-Captured-At": "2026-03-01T12:00:10Z",
+      "Content-Type": "audio/wav"
+    },
+    "body": "<WAV, 10 s mono 16 kHz PCM, silence>"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "upload_id": "00000000-0000-4000-8000-0000000000b5",
+      "kind": "audio",
+      "sequence": 1,
+      "captured_at": "2026-03-01T12:00:10Z",
+      "duplicate": false,
+      "ordering": "in_order",
+      "person_id": null,
+      "brief": null,
+      "conversation": null,
+      "faces_detected": null,
+      "audio": {
+        "speech_seconds": 0.0,
+        "retained": false,
+        "transcription_status": "not_retained"
+      }
+    }
+  }
+}

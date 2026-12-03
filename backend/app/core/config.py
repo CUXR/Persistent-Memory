@@ -47,6 +47,14 @@ class Settings(BaseSettings):
     voice_match_threshold: float = Field(default=0.75, ge=0, le=1)
     voice_match_margin: float = Field(default=0.15, gt=0, le=2)
 
+    # ------------------------------------------------------------------ #
+    # Device intake (#49)                                                  #
+    # ------------------------------------------------------------------ #
+    # Transcribe retained device audio after acknowledging it.
+    device_transcription_enabled: bool = True
+    # Extract memories when a qualified conversation ends (also needs OPENAI_API_KEY).
+    device_extraction_enabled: bool = True
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

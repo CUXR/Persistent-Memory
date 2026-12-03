@@ -27,8 +27,10 @@ def test_empty_database_upgrade_and_downgrade(tmp_path):
     assert "audio_jobs" in inspect(engine).get_table_names()
     assert "voice_discovery" in {column["name"] for column in inspect(engine).get_columns("audio_jobs")}
     assert "voice_embedding" in {column["name"] for column in inspect(engine).get_columns("users")}
+    assert {"capture_devices", "device_conversations", "device_transcript_segments"} <= set(
+        inspect(engine).get_table_names())
     with engine.connect() as connection:
-        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0003_voice_discovery"
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0004_device_intake"
     engine.dispose()
     seed = subprocess.run(
         [sys.executable, "backend/scripts/seed_memory_store.py"], cwd=ROOT,
@@ -73,6 +75,22 @@ def test_postgres_migration_compiles_vector_schema():
     assert "CREATE EXTENSION IF NOT EXISTS vector" in sql
     assert "CREATE TABLE audio_jobs" in sql
     assert "ALTER TABLE users ADD COLUMN voice_embedding VECTOR(512)" in sql
+    assert ("CREATE UNIQUE INDEX uq_device_conversations_one_provisional ON device_conversations "
+            "(device_id) WHERE status = 'provisional'") in sql
+
+
+def test_device_lock_is_a_row_lock_on_postgres():
+    from sqlalchemy import select
+    from sqlalchemy.dialects import postgresql
+    from sqlalchemy.dialects.postgresql import insert
+
+    from app.models.device import CaptureDevice
+
+    upsert = insert(CaptureDevice).values(user_id=None, device_key="d").on_conflict_do_nothing(
+        index_elements=["user_id", "device_key"])
+    assert "ON CONFLICT (user_id, device_key) DO NOTHING" in str(upsert.compile(dialect=postgresql.dialect()))
+    lock = select(CaptureDevice).with_for_update()
+    assert str(lock.compile(dialect=postgresql.dialect())).endswith("FOR UPDATE")
 
 
 def test_audio_cli_help_does_not_require_database_configuration():
