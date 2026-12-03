@@ -1,0 +1,31 @@
+{
+  "description": "No face: the brief is null, and the conversation ends.",
+  "request": {
+    "method": "POST",
+    "path": "/devices/glasses-1/frames",
+    "headers": {
+      "X-Owner-Id": "00000000-0000-4000-8000-000000000001",
+      "Idempotency-Key": "00000000-0000-4000-8000-0000000000b4",
+      "X-Capture-Sequence": "2",
+      "X-Captured-At": "2026-03-01T12:00:05Z",
+      "Content-Type": "image/jpeg"
+    },
+    "body": "<JPEG bytes>"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "upload_id": "00000000-0000-4000-8000-0000000000b4",
+      "kind": "frame",
+      "sequence": 2,
+      "captured_at": "2026-03-01T12:00:05Z",
+      "duplicate": false,
+      "ordering": "in_order",
+      "person_id": null,
+      "brief": null,
+      "conversation": null,
+      "faces_detected": 0,
+      "audio": null
+    }
+  }
+}

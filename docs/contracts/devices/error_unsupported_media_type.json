@@ -1,0 +1,21 @@
+{
+  "description": "A body that is not JPEG/PNG (frames) or WAV (audio).",
+  "request": {
+    "method": "POST",
+    "path": "/devices/glasses-1/frames",
+    "headers": {
+      "X-Owner-Id": "00000000-0000-4000-8000-000000000001",
+      "Idempotency-Key": "<new UUID>",
+      "X-Capture-Sequence": "3",
+      "X-Captured-At": "2026-03-01T12:00:10Z",
+      "Content-Type": "text/plain"
+    },
+    "body": "<text>"
+  },
+  "response": {
+    "status": 415,
+    "body": {
+      "detail": "Content-Type must be one of image/jpeg, image/png"
+    }
+  }
+}

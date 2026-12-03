@@ -1,8 +1,9 @@
 # Database structure
 
 SQLAlchemy models in `app/models/` are the application schema. Alembic revisions
-`0001_baseline`, `0002_audio_memory`, and `0003_voice_discovery` establish the schema
-and add audio support and voice-discovery provenance.
+`0001_baseline`, `0002_audio_memory`, `0003_voice_discovery`, and
+`0004_device_intake` establish the schema and add audio support,
+voice-discovery provenance, and device intake.
 
 ## Upgrading a database created before migrations
 
@@ -65,6 +66,25 @@ retained for review without LLM memory extraction. Failed jobs keep their audio
 and any assembled dialog. Terminal successful jobs are not reprocessed. Job
 foreign keys prevent silently deleting referenced users, people, or episodes;
 any future deletion workflow must handle the associated job and file explicitly.
+
+## Device intake
+
+Uploads from the glasses (#49; contract in `docs/contracts/devices/`). All times
+are device capture times in UTC.
+
+| Table | Meaning |
+| --- | --- |
+| `capture_devices` | One row per owner and device ID. Every request locks it, so requests for a device apply one at a time. Holds the latest face check (`last_frame_at`, `last_frame_person_id`), audio received through (`audio_through`), and `boundary_at`, before which no conversation may start. |
+| `device_face_checks` | Recent in-order face checks: time and recognized person, or null for no face. Pruned to the last two minutes before the device's boundary or audio. |
+| `device_uploads` | Idempotency ledger, unique by device and `Idempotency-Key`. Kept when conversations are deleted, so retries are acknowledged rather than reapplied. |
+| `device_audio_chunks` | Retained audio: the WAV path, chunk-relative speech spans, and transcription status, attempts, and claim. Deleted, with its file, once no speech span uses it. |
+| `device_conversations` | One partner per conversation. `provisional` or `qualified`; start, last speech, face confirmed through, end and reason; memory extraction status and resulting `episode_id`. A partial unique index allows one provisional conversation per device. |
+| `device_speech_spans` | Detected speech with absolute times. Drives qualification and silence. A null `conversation_id` means the speech is waiting for the face check that shows who was there. |
+| `device_transcript_segments` | Transcribed text placed in the conversation whose time window contains it; readable immediately. |
+
+Deleting a provisional conversation deletes its spans, segments, and any chunks
+left unused, and the files after the transaction commits. Qualified
+conversations are never deleted by intake.
 
 ## Conversation memory
 

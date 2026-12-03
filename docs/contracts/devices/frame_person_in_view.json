@@ -1,0 +1,53 @@
+{
+  "description": "A frame showing a known person, before anyone speaks: their full brief, no conversation yet.",
+  "request": {
+    "method": "POST",
+    "path": "/devices/glasses-1/frames",
+    "headers": {
+      "X-Owner-Id": "00000000-0000-4000-8000-000000000001",
+      "Idempotency-Key": "00000000-0000-4000-8000-0000000000b1",
+      "X-Capture-Sequence": "0",
+      "X-Captured-At": "2026-03-01T12:00:00Z",
+      "Content-Type": "image/jpeg"
+    },
+    "body": "<JPEG bytes>"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "upload_id": "00000000-0000-4000-8000-0000000000b1",
+      "kind": "frame",
+      "sequence": 0,
+      "captured_at": "2026-03-01T12:00:00Z",
+      "duplicate": false,
+      "ordering": "in_order",
+      "person_id": "00000000-0000-4000-8000-0000000000a1",
+      "brief": {
+        "person_id": "00000000-0000-4000-8000-0000000000a1",
+        "display_name": "Sam Lee",
+        "is_unnamed": false,
+        "hobbies": {
+          "items": [
+            {
+              "id": "00000000-0000-4000-8000-000000000f10",
+              "text": "Rock climbing"
+            }
+          ],
+          "next_cursor": null
+        },
+        "affiliations": {
+          "items": [],
+          "next_cursor": null
+        },
+        "visual_descriptors": {
+          "items": [],
+          "next_cursor": null
+        },
+        "last_interaction": null
+      },
+      "conversation": null,
+      "faces_detected": 1,
+      "audio": null
+    }
+  }
+}

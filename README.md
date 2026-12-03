@@ -7,11 +7,13 @@ so the wearer can look them up later.
 ## Status
 
 The pieces exist and are tested individually, but there is **no end-to-end
-runnable pipeline yet**. The HTTP API has one feature so far: owner-scoped
-person briefings, which show what to remember about someone by face or by name
-([contract](docs/contracts/briefings/README.md)). Missing: live microphone
-capture and a background worker, camera and audio upload endpoints, conversation
-and people read APIs, a UI, and fact ranking. See the open issues for what's next.
+runnable pipeline yet**. The HTTP API has owner-scoped person briefings, which
+show what to remember about someone by face or by name
+([contract](docs/contracts/briefings/README.md)), and device intake: frame and
+audio uploads that build conversations and readable transcripts
+([contract](docs/contracts/devices/README.md)). Missing: incremental ASR with
+diarization (#50), conversation and people read APIs (#35), a UI, and fact
+ranking. See the open issues for what's next.
 
 ## How it fits together
 
@@ -32,6 +34,7 @@ mic ─→ VAD capture ─→ WAV ─→ diarization ─→ voice matching ─�
 | Recording-to-memory coordinator, retries, voice enrollment | `backend/app/services/audio_memory.py`, `voice_enrollment.py` |
 | LLM extraction and the transactional memory write | `backend/app/services/conversation_ingestion.py`, `llm_client.py`, `crud/conversations.py` |
 | Person briefings: name, top facts, and last conversation, paged and owner-scoped | `backend/app/services/briefing.py`, `api/routes/briefing.py`, [contract](docs/contracts/briefings/README.md) |
+| Device intake: frame and audio uploads, conversation lifecycle, request-time cleanup, capture transcripts | `backend/app/services/device_intake.py`, `crud/device_lifecycle.py`, `api/routes/devices.py`, `transcripts.py`, [contract](docs/contracts/devices/README.md) |
 | Owner scoping: `X-Owner-Id` header until real user accounts exist | `backend/app/api/deps.py` |
 | Schema and migrations | `backend/app/models/`, `backend/alembic/`, [DB_STRUCTURE.md](backend/DB_STRUCTURE.md) |
 | CLI for processing a recorded file | `python -m app.cli.audio --help` |

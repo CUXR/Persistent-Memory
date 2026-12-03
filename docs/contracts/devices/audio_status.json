@@ -1,0 +1,23 @@
+{
+  "description": "Transcription status of an acknowledged chunk.",
+  "request": {
+    "method": "GET",
+    "path": "/devices/glasses-1/audio/00000000-0000-4000-8000-0000000000b2",
+    "headers": {
+      "X-Owner-Id": "00000000-0000-4000-8000-000000000001"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "upload_id": "00000000-0000-4000-8000-0000000000b2",
+      "sequence": 0,
+      "captured_at": "2026-03-01T12:00:00Z",
+      "received_at": "<server time>",
+      "ordering": "in_order",
+      "retained": true,
+      "transcription_status": "complete",
+      "error": null
+    }
+  }
+}
